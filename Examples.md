@@ -1,3 +1,5 @@
+# Examples
+
 Practical code examples for common MeshCS use cases.
 
 ## Basic Chat Application

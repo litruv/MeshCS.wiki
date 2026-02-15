@@ -1,3 +1,5 @@
+# Events
+
 MeshRadio uses an event-based system for asynchronous notifications. Subscribe to events to receive messages, advertisements, and status updates.
 
 ## Available Events

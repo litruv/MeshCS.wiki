@@ -1,184 +1,120 @@
-This guide will help you get up and running with MeshCS quickly.
+# Getting Started
 
-## Prerequisites
-
-- .NET 8.0 SDK or later
-- A MeshCore companion radio (T-Beam, T-Echo, Heltec, etc.)
-- USB cable to connect the radio to your computer
+This guide will help you get up and running with MeshCS in minutes.
 
 ## Installation
 
-### NuGet Package
+Install MeshCS via NuGet:
+
+# [.NET CLI](#tab/dotnet-cli)
 
 ```bash
 dotnet add package MeshCS
 ```
 
-### From Source
+# [Package Manager](#tab/package-manager)
 
-```bash
-git clone https://github.com/Litruv/MeshCS.git
-cd MeshCS
-dotnet build
+```powershell
+Install-Package MeshCS
 ```
 
-## Finding Your Device
+# [PackageReference](#tab/package-reference)
 
-### Auto-Discovery
+```xml
+<PackageReference Include="MeshCS" Version="1.0.0" />
+```
 
-The easiest way to connect is using auto-discovery:
+---
+
+## Basic Usage
+
+### Connecting to a Radio
 
 ```csharp
 using MeshCS;
 
-// Scan all ports and connect to the first device found
-var radio = await MeshRadio.ConnectFirstAsync(verbose: true);
+// Create a radio instance
+var radio = new MeshRadio("COM3");
 
-if (radio == null)
-{
-    Console.WriteLine("No MeshCore device found!");
-    return;
-}
+// Open the connection
+await radio.OpenAsync();
 
-Console.WriteLine($"Connected to: {radio.Self?.Name}");
+// Your code here...
+
+// Close when done
+radio.Close();
 ```
 
-### Manual Connection
+### Subscribing to Events
 
-If you know the port name:
-
-```csharp
-var radio = new MeshRadio("COM11", 115200);
-await radio.ConnectAsync();
-```
-
-### Scanning Ports
-
-To see all available ports and devices:
+MeshCS uses the standard .NET event pattern:
 
 ```csharp
-// Get available port names
-var ports = MeshRadio.GetAvailablePorts();
-Console.WriteLine($"Available ports: {string.Join(", ", ports)}");
-
-// Scan all ports for MeshCore devices
-var results = await MeshRadio.ScanAllPortsAsync(verbose: true);
-
-foreach (var result in results.Where(r => r.Found))
+radio.MessageReceived += (sender, msg) =>
 {
-    Console.WriteLine($"Found {result.Self?.Name} on {result.PortName}");
-}
-```
-
-## Your First Program
-
-Here's a complete example that connects, displays device info, and listens for messages:
-
-```csharp
-using MeshCS;
-
-// Connect to the first available device
-var radio = await MeshRadio.ConnectFirstAsync(verbose: true);
-if (radio == null)
-{
-    Console.WriteLine("No device found. Make sure your radio is connected.");
-    return;
-}
-
-// Display device info
-Console.WriteLine($"Device: {radio.Self?.Name}");
-Console.WriteLine($"Public Key: {radio.Self?.PublicKeyPrefix}...");
-
-// Get firmware info
-var device = await radio.DeviceQueryAsync();
-Console.WriteLine($"Firmware: {device?.FirmwareVersion}");
-Console.WriteLine($"Model: {device?.Model}");
-
-// Subscribe to incoming messages
-radio.DirectMessageReceived += (msg) =>
-{
-    Console.WriteLine($"\n[DM from {msg.SenderPrefixHex}]: {msg.Text}");
+    Console.WriteLine($"From: {msg.PubKeyPrefix}");
+    Console.WriteLine($"Text: {msg.Text}");
 };
 
-radio.ChannelMessageReceived += (msg) =>
+radio.ContactUpdated += (sender, contact) =>
 {
-    Console.WriteLine($"\n[CH{msg.ChannelIndex}]: {msg.Text}");
+    Console.WriteLine($"Contact: {contact.PublicName}");
 };
 
-radio.AdvertReceived += (advert) =>
+radio.ErrorOccurred += (sender, error) =>
 {
-    Console.WriteLine($"\n[Advert] {advert.Name} ({advert.PublicKeyHex[..12]}...)");
+    Console.WriteLine($"Error: {error.Message}");
 };
-
-// Keep running
-Console.WriteLine("\nListening for messages. Press Ctrl+C to exit.");
-await Task.Delay(Timeout.Infinite);
 ```
 
-## Sending Messages
-
-### Direct Messages
-
-Send a message to a contact by their public key prefix:
+### Sending Messages
 
 ```csharp
-// Get all contacts
+// Send to a specific contact by their public key prefix
+await radio.SendTextMessageAsync(recipientId, "Hello!");
+
+// Send with optional flags
+await radio.SendTextMessageAsync(recipientId, "Important!", 
+    PacketBuilder.PATH_TYPE_FLOOD);
+```
+
+### Getting Contacts
+
+```csharp
 var contacts = await radio.GetContactsAsync();
-
-if (contacts.Count > 0)
+foreach (var contact in contacts)
 {
-    // Send to the first contact
-    var contact = contacts[0];
-    var success = await radio.SendMessageAsync(
-        contact.PublicKey[..6],  // First 6 bytes
-        "Hello from MeshCS!"
-    );
-    
-    Console.WriteLine(success ? "Sent!" : "Failed to send");
+    Console.WriteLine($"{contact.PublicName} - Last seen: {contact.LastSeen}");
 }
 ```
 
-### Channel Messages
-
-Broadcast to a channel:
+### Getting Device Info
 
 ```csharp
-// Send to channel 0 (default public channel)
-await radio.SendChannelMessageAsync(0, "Hello channel!");
+var info = await radio.GetSelfInfoAsync();
+Console.WriteLine($"Name: {info.Name}");
+Console.WriteLine($"Battery: {info.BatteryPercent}%");
 ```
 
-## Error Handling
+## Architecture
 
-```csharp
-radio.ErrorOccurred += (error) =>
-{
-    Console.WriteLine($"Error: {error}");
-};
+MeshCS has three abstraction levels:
 
-try
-{
-    await radio.ConnectAsync();
-}
-catch (Exception ex)
-{
-    Console.WriteLine($"Connection failed: {ex.Message}");
-}
-```
+| Class | Purpose |
+|-------|---------|
+| `MeshRadio` | High-level async API with events |
+| `PacketBuilder` | Build binary command packets |
+| `PacketParser` | Parse binary response packets |
+| `CommandCodes` | Protocol constants |
 
-## Cleanup
+Choose the level that fits your needs:
 
-Always dispose of the radio when done:
-
-```csharp
-// Using statement for automatic cleanup
-using var radio = await MeshRadio.ConnectFirstAsync();
-
-// Or explicit disposal
-radio.Dispose();
-```
+- **Most apps**: Use `MeshRadio` for the simplest experience
+- **Custom protocols**: Use `PacketBuilder`/`PacketParser` directly
+- **Low-level access**: Use `CommandCodes` for raw values
 
 ## Next Steps
 
-- [API Reference](API-Reference) - Complete method documentation
-- [Events](Events) - All available events
-- [Examples](Examples) - More code samples
+- [Events](Events.md) - Complete event documentation
+- [Examples](Examples.md) - More code samples
+- [API Reference](xref:MeshCS) - Full API documentation

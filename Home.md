@@ -1,5 +1,3 @@
-# MeshCS
-
 A comprehensive C# library for communicating with MeshCore companion radios via serial port.
 
 ## Overview

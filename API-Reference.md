@@ -1,5 +1,3 @@
-# API Reference
-
 Complete API documentation for the MeshCS library.
 
 ## Classes Overview

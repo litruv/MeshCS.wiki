@@ -6,32 +6,190 @@ All methods return byte arrays ready for COBS framing and transmission.
 public static class PacketBuilder
 ```
 
+---
+
+## Table of Contents
+
+<table>
+<tr>
+<td valign="top">
+
+### 🔧 Properties
+- [SendAdvert](#sendadvert)
+- [GetMsg](#getmsg)
+- [GetBattery](#getbattery)
+- [SetTimeNow](#settimenow)
+- [GetTime](#gettime)
+- [Reboot](#reboot)
+- [FactoryReset](#factoryreset)
+
+</td>
+<td valign="top">
+
+### ⚙️ Methods
+- [AppStart](#appstart)
+- [DeviceQuery](#devicequery)
+- [SendMsg](#sendmsg)
+- [SendMsgRaw](#sendmsgraw)
+- [SendChannelMsg](#sendchannelmsg)
+- [GetContacts](#getcontacts)
+- [UpdateContact](#updatecontact)
+- [RemoveContact](#removecontact)
+- [GetChannel](#getchannel)
+- [SetChannel](#setchannel)
+- [SetName](#setname)
+- [SetCoords](#setcoords)
+- [SetTxPower](#settxpower)
+- [SetTime](#settime)
+
+</td>
+</tr>
+</table>
+
+---
+
+## Properties
+
+### SendAdvert
+
+`static` `readonly`
+
+**SendAdvert** : byte[]
+
+Builds a packet to broadcast an advertisement.
+
+```csharp
+public static byte[] SendAdvert { get; }
+```
+
+---
+
+### GetMsg
+
+`static` `readonly`
+
+**GetMsg** : byte[]
+
+Builds a packet to retrieve the next pending message.
+
+```csharp
+public static byte[] GetMsg { get; }
+```
+
+---
+
+### GetBattery
+
+`static` `readonly`
+
+**GetBattery** : byte[]
+
+Builds a packet to get battery status.
+
+```csharp
+public static byte[] GetBattery { get; }
+```
+
+---
+
+### SetTimeNow
+
+`static` `readonly`
+
+**SetTimeNow** : byte[]
+
+Builds a packet to set device time to current system time.
+
+```csharp
+public static byte[] SetTimeNow { get; }
+```
+
+---
+
+### GetTime
+
+`static` `readonly`
+
+**GetTime** : byte[]
+
+Builds a packet to get device time.
+
+```csharp
+public static byte[] GetTime { get; }
+```
+
+---
+
+### Reboot
+
+`static` `readonly`
+
+**Reboot** : byte[]
+
+Builds a packet to reboot the device.
+
+```csharp
+public static byte[] Reboot { get; }
+```
+
+---
+
+### FactoryReset
+
+`static` `readonly`
+
+**FactoryReset** : byte[]
+
+Builds a packet to factory reset the device.
+
+```csharp
+public static byte[] FactoryReset { get; }
+```
+
+---
+
 ## Methods
 
 ### AppStart
 
-Builds an AppStart packet to initialize the companion session.
+`static`
 
 ```csharp
 public static byte[] AppStart(string appName = "MeshCore", byte targetVersion = 3)
 ```
+
+Builds an AppStart packet to initialize the companion session.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | appName | `string` | Application name (up to 32 chars) |
 | targetVersion | `byte` | Protocol version (default: 3) |
 
+**Returns:** `byte[]` - Command packet ready for transmission.
+
+---
+
 ### DeviceQuery
 
-Builds a DeviceQuery packet to get firmware/model info.
+`static`
 
 ```csharp
 public static byte[] DeviceQuery(byte targetVersion = 3)
 ```
 
+Builds a DeviceQuery packet to get firmware/model info.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| targetVersion | `byte` | Protocol version (default: 3) |
+
+**Returns:** `byte[]` - Command packet ready for transmission.
+
+---
+
 ### SendMsg
 
-Builds a packet to send a text message to a contact.
+`static`
 
 ```csharp
 public static byte[] SendMsg(
@@ -41,16 +199,22 @@ public static byte[] SendMsg(
     uint? timestamp = null)
 ```
 
+Builds a packet to send a text message to a contact.
+
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | pubKeyPrefix | `byte[]` | 6-byte public key prefix of recipient |
 | text | `string` | Message text |
-| type | `TextType` | Message type (Plain, Signed, etc.) |
+| type | [TextType](API-Reference#texttype-enum) | Message type (Plain, Signed, etc.) |
 | timestamp | `uint?` | Optional timestamp (defaults to now) |
+
+**Returns:** `byte[]` - Command packet ready for transmission.
+
+---
 
 ### SendMsgRaw
 
-Builds a packet to send raw bytes as a message.
+`static`
 
 ```csharp
 public static byte[] SendMsgRaw(
@@ -60,9 +224,22 @@ public static byte[] SendMsgRaw(
     uint? timestamp = null)
 ```
 
+Builds a packet to send raw bytes as a message.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| pubKeyPrefix | `byte[]` | 6-byte public key prefix of recipient |
+| data | `byte[]` | Raw message data |
+| type | [TextType](API-Reference#texttype-enum) | Message type |
+| timestamp | `uint?` | Optional timestamp (defaults to now) |
+
+**Returns:** `byte[]` - Command packet ready for transmission.
+
+---
+
 ### SendChannelMsg
 
-Builds a packet to send a channel message.
+`static`
 
 ```csharp
 public static byte[] SendChannelMsg(
@@ -72,33 +249,40 @@ public static byte[] SendChannelMsg(
     uint? timestamp = null)
 ```
 
-### SendAdvert
+Builds a packet to send a channel message.
 
-Builds a packet to broadcast an advertisement.
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| channelIdx | `byte` | Channel index (0-7) |
+| text | `string` | Message text |
+| type | [TextType](API-Reference#texttype-enum) | Message type |
+| timestamp | `uint?` | Optional timestamp (defaults to now) |
 
-```csharp
-public static byte[] SendAdvert { get; }
-```
+**Returns:** `byte[]` - Command packet ready for transmission.
 
-### GetMsg
-
-Builds a packet to retrieve the next pending message.
-
-```csharp
-public static byte[] GetMsg { get; }
-```
+---
 
 ### GetContacts
 
-Builds a packet to retrieve contacts.
+`static`
 
 ```csharp
 public static byte[] GetContacts(uint filterFlags = 0)
 ```
 
+Builds a packet to retrieve contacts.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| filterFlags | `uint` | Optional filter flags |
+
+**Returns:** `byte[]` - Command packet ready for transmission.
+
+---
+
 ### UpdateContact
 
-Builds a packet to add or update a contact.
+`static`
 
 ```csharp
 public static byte[] UpdateContact(
@@ -108,136 +292,174 @@ public static byte[] UpdateContact(
     byte flags = 0)
 ```
 
+Builds a packet to add or update a contact.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| pubKeyPrefix | `byte[]` | 6-byte public key prefix |
+| name | `string` | Contact name |
+| type | [ContactType](API-Reference#contacttype-enum) | Contact type |
+| flags | `byte` | Optional flags |
+
+**Returns:** `byte[]` - Command packet ready for transmission.
+
+---
+
 ### RemoveContact
 
-Builds a packet to remove a contact.
+`static`
 
 ```csharp
 public static byte[] RemoveContact(byte[] pubKeyPrefix)
 ```
 
+Builds a packet to remove a contact.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| pubKeyPrefix | `byte[]` | 6-byte public key prefix |
+
+**Returns:** `byte[]` - Command packet ready for transmission.
+
+---
+
 ### GetChannel
 
-Builds a packet to get channel configuration.
+`static`
 
 ```csharp
 public static byte[] GetChannel(byte channelIdx)
 ```
 
-### SetChannel (with PSK bytes)
+Builds a packet to get channel configuration.
 
-Builds a packet to configure a channel with raw PSK.
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| channelIdx | `byte` | Channel index (0-7) |
+
+**Returns:** `byte[]` - Command packet ready for transmission.
+
+---
+
+### SetChannel
+
+`static`
 
 ```csharp
 public static byte[] SetChannel(byte channelIdx, string name, byte[] psk)
-```
-
-### SetChannel (with PSK string)
-
-Builds a packet to configure a channel with string PSK.
-
-```csharp
 public static byte[] SetChannel(byte channelIdx, string name, string psk)
 ```
 
-### GetBattery
+Builds a packet to configure a channel. Two overloads available for PSK as bytes or string.
 
-Builds a packet to get battery status.
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| channelIdx | `byte` | Channel index (0-7) |
+| name | `string` | Channel name |
+| psk | `byte[]` or `string` | Pre-shared key |
 
-```csharp
-public static byte[] GetBattery { get; }
-```
+**Returns:** `byte[]` - Command packet ready for transmission.
+
+---
 
 ### SetName
 
-Builds a packet to set the device name.
+`static`
 
 ```csharp
 public static byte[] SetName(string name)
 ```
 
+Builds a packet to set the device name.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| name | `string` | New device name |
+
+**Returns:** `byte[]` - Command packet ready for transmission.
+
+---
+
 ### SetCoords
 
-Builds a packet to set GPS coordinates.
+`static`
 
 ```csharp
 public static byte[] SetCoords(double lat, double lon)
 ```
 
+Builds a packet to set GPS coordinates.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| lat | `double` | Latitude |
+| lon | `double` | Longitude |
+
+**Returns:** `byte[]` - Command packet ready for transmission.
+
+---
+
 ### SetTxPower
 
-Builds a packet to set transmission power.
+`static`
 
 ```csharp
 public static byte[] SetTxPower(sbyte dbm)
 ```
 
+Builds a packet to set transmission power.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| dbm | `sbyte` | Power level in dBm |
+
+**Returns:** `byte[]` - Command packet ready for transmission.
+
+---
+
 ### SetTime
 
-Builds a packet to set device time.
+`static`
 
 ```csharp
 public static byte[] SetTime(uint unixTime)
 ```
 
-### SetTimeNow
+Builds a packet to set device time.
 
-Builds a packet to set device time to current system time.
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| unixTime | `uint` | Unix timestamp |
 
-```csharp
-public static byte[] SetTimeNow { get; }
-```
+**Returns:** `byte[]` - Command packet ready for transmission.
 
-### GetTime
-
-Builds a packet to get device time.
-
-```csharp
-public static byte[] GetTime { get; }
-```
-
-### Reboot
-
-Builds a packet to reboot the device.
-
-```csharp
-public static byte[] Reboot { get; }
-```
-
-### FactoryReset
-
-Builds a packet to factory reset the device.
-
-```csharp
-public static byte[] FactoryReset { get; }
-```
+---
 
 ## Example
 
 ```csharp
 using MeshCS;
-using System.IO.Ports;
 
-// Low-level usage example
-var port = new SerialPort("COM3", 115200);
-port.Open();
+// Build and send packets manually
+byte[] initPacket = PacketBuilder.AppStart("MyApp");
+byte[] queryPacket = PacketBuilder.DeviceQuery();
+byte[] advertPacket = PacketBuilder.SendAdvert;
 
-// Build and send AppStart packet
-var packet = PacketBuilder.AppStart("MyApp");
-var framed = CobsEncode(packet); // You need COBS encoding
-port.Write(framed, 0, framed.Length);
+// Send a message
+byte[] msgPacket = PacketBuilder.SendMsg(
+    pubKeyPrefix: new byte[] { 0x01, 0x02, 0x03, 0x04, 0x05, 0x06 },
+    text: "Hello!",
+    type: TextType.Plain);
 
-// Build and send a message
-var msgPacket = PacketBuilder.SendMsg(
-    new byte[] { 0x01, 0x02, 0x03, 0x04, 0x05, 0x06 },
-    "Hello!"
-);
-var framedMsg = CobsEncode(msgPacket);
-port.Write(framedMsg, 0, framedMsg.Length);
+// Configure a channel
+byte[] channelPacket = PacketBuilder.SetChannel(
+    channelIdx: 0,
+    name: "General",
+    psk: "my-secret-key");
 ```
 
 ## See Also
 
-- [MeshRadio](MeshRadio) - High-level API (recommended)
-- [PacketParser](PacketParser) - Parse response packets
-- [Command](API-Reference#command-enum) - Command code enum
+- [PacketParser](PacketParser) - Low-level packet parsing
+- [MeshRadio](MeshRadio) - High-level async API
+- [API Reference](API-Reference) - Models and enums

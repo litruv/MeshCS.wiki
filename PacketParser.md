@@ -4,163 +4,353 @@ Static class for parsing MeshCore response packets received from the companion r
 public static class PacketParser
 ```
 
+---
+
+## Table of Contents
+
+<table>
+<tr>
+<td valign="top">
+
+### 🔍 Code Detection
+- [GetCode](#getcode)
+- [GetBaseCode](#getbasecode)
+- [IsPush](#ispush)
+- [IsOk](#isok)
+- [IsError](#iserror)
+- [IsSent](#issent)
+- [IsMessageWaiting](#ismessagewaiting)
+- [IsNoMoreMessages](#isnomoremessages)
+
+</td>
+<td valign="top">
+
+### ⚙️ Parse Methods
+- [ParseSelfInfo](#parseselfinfo)
+- [ParseDeviceInfo](#parsedeviceinfo)
+- [ParseContact](#parsecontact)
+- [ParseDirectMessage](#parsedirectmessage)
+- [ParseChannelMessage](#parsechannelmessage)
+- [ParseAdvert](#parseadvert)
+- [ParseChannelInfo](#parsechannelinfo)
+- [ParseBatteryInfo](#parsebatteryinfo)
+- [ParseTime](#parsetime)
+
+</td>
+</tr>
+</table>
+
+---
+
 ## Code Detection Methods
 
 ### GetCode
 
-Gets the response code byte from a packet.
+`static`
 
 ```csharp
 public static byte GetCode(ReadOnlySpan<byte> packet)
 ```
 
+Gets the response code byte from a packet.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| packet | `ReadOnlySpan<byte>` | Raw packet data |
+
+**Returns:** `byte` - The response/push code.
+
+---
+
 ### GetBaseCode
 
-Gets the base response code (without flags).
+`static`
 
 ```csharp
 public static byte GetBaseCode(ReadOnlySpan<byte> packet)
 ```
 
+Gets the base response code (without flags).
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| packet | `ReadOnlySpan<byte>` | Raw packet data |
+
+**Returns:** `byte` - Base code value.
+
+---
+
 ### IsPush
 
-Checks if packet is a push notification (unsolicited message).
+`static`
 
 ```csharp
 public static bool IsPush(ReadOnlySpan<byte> packet)
 ```
 
+Checks if packet is a push notification (unsolicited message).
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| packet | `ReadOnlySpan<byte>` | Raw packet data |
+
+**Returns:** `bool` - `true` if push notification.
+
+---
+
 ### IsOk
 
-Checks if packet indicates success.
+`static`
 
 ```csharp
 public static bool IsOk(ReadOnlySpan<byte> packet)
 ```
 
+Checks if packet indicates success.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| packet | `ReadOnlySpan<byte>` | Raw packet data |
+
+**Returns:** `bool` - `true` if OK response.
+
+---
+
 ### IsError
 
-Checks if packet indicates an error.
+`static`
 
 ```csharp
 public static bool IsError(ReadOnlySpan<byte> packet)
 ```
 
+Checks if packet indicates an error.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| packet | `ReadOnlySpan<byte>` | Raw packet data |
+
+**Returns:** `bool` - `true` if error response.
+
+---
+
 ### IsSent
 
-Checks if packet confirms a message was sent.
+`static`
 
 ```csharp
 public static bool IsSent(ReadOnlySpan<byte> packet)
 ```
 
+Checks if packet confirms a message was sent.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| packet | `ReadOnlySpan<byte>` | Raw packet data |
+
+**Returns:** `bool` - `true` if sent confirmation.
+
+---
+
 ### IsMessageWaiting
 
-Checks if packet indicates messages are waiting.
+`static`
 
 ```csharp
 public static bool IsMessageWaiting(ReadOnlySpan<byte> packet)
 ```
 
+Checks if packet indicates messages are waiting.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| packet | `ReadOnlySpan<byte>` | Raw packet data |
+
+**Returns:** `bool` - `true` if messages pending.
+
+---
+
 ### IsNoMoreMessages
 
-Checks if packet indicates no more messages.
+`static`
 
 ```csharp
 public static bool IsNoMoreMessages(ReadOnlySpan<byte> packet)
 ```
 
+Checks if packet indicates no more messages.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| packet | `ReadOnlySpan<byte>` | Raw packet data |
+
+**Returns:** `bool` - `true` if queue empty.
+
+---
+
 ## Parse Methods
 
 ### ParseSelfInfo
 
-Parses device self-information from AppStart response.
+`static`
 
 ```csharp
 public static SelfInfo? ParseSelfInfo(ReadOnlySpan<byte> packet)
 ```
 
-**Returns:** [SelfInfo](API-Reference#selfinfo) or null if invalid.
+Parses device self-information from AppStart response.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| packet | `ReadOnlySpan<byte>` | Raw packet data |
+
+**Returns:** [SelfInfo](API-Reference#selfinfo) or `null` if invalid.
+
+---
 
 ### ParseDeviceInfo
 
-Parses firmware/model information from DeviceQuery response.
+`static`
 
 ```csharp
 public static DeviceInfo? ParseDeviceInfo(ReadOnlySpan<byte> packet)
 ```
 
-**Returns:** [DeviceInfo](API-Reference#deviceinfo) or null if invalid.
+Parses firmware/model information from DeviceQuery response.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| packet | `ReadOnlySpan<byte>` | Raw packet data |
+
+**Returns:** [DeviceInfo](API-Reference#deviceinfo) or `null` if invalid.
+
+---
 
 ### ParseContact
 
-Parses a contact entry from GetContacts response.
+`static`
 
 ```csharp
 public static Contact? ParseContact(ReadOnlySpan<byte> packet)
 ```
 
-**Returns:** [Contact](API-Reference#contact) or null if invalid.
+Parses a contact entry from GetContacts response.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| packet | `ReadOnlySpan<byte>` | Raw packet data |
+
+**Returns:** [Contact](API-Reference#contact) or `null` if invalid.
+
+---
 
 ### ParseDirectMessage
 
-Parses a direct message from GetMsg or push notification.
+`static`
 
 ```csharp
 public static DirectMessage? ParseDirectMessage(ReadOnlySpan<byte> packet)
 ```
 
-**Returns:** [DirectMessage](API-Reference#directmessage) or null if invalid.
+Parses a direct message from GetMsg or push notification.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| packet | `ReadOnlySpan<byte>` | Raw packet data |
+
+**Returns:** [DirectMessage](API-Reference#directmessage) or `null` if invalid.
+
+---
 
 ### ParseChannelMessage
 
-Parses a channel message from push notification.
+`static`
 
 ```csharp
 public static ChannelMessage? ParseChannelMessage(ReadOnlySpan<byte> packet)
 ```
 
-**Returns:** [ChannelMessage](API-Reference#channelmessage) or null if invalid.
+Parses a channel message from push notification.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| packet | `ReadOnlySpan<byte>` | Raw packet data |
+
+**Returns:** [ChannelMessage](API-Reference#channelmessage) or `null` if invalid.
+
+---
 
 ### ParseAdvert
 
-Parses an advertisement from push notification.
+`static`
 
 ```csharp
 public static Advert? ParseAdvert(ReadOnlySpan<byte> packet)
 ```
 
-**Returns:** [Advert](API-Reference#advert) or null if invalid.
+Parses an advertisement from push notification.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| packet | `ReadOnlySpan<byte>` | Raw packet data |
+
+**Returns:** [Advert](API-Reference#advert) or `null` if invalid.
+
+---
 
 ### ParseChannelInfo
 
-Parses channel configuration from GetChannel response.
+`static`
 
 ```csharp
 public static Channel? ParseChannelInfo(ReadOnlySpan<byte> packet)
 ```
 
-**Returns:** [Channel](API-Reference#channel) or null if invalid.
+Parses channel configuration from GetChannel response.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| packet | `ReadOnlySpan<byte>` | Raw packet data |
+
+**Returns:** [Channel](API-Reference#channel) or `null` if invalid.
+
+---
 
 ### ParseBatteryInfo
 
-Parses battery status from GetBattery response.
+`static`
 
 ```csharp
 public static BatteryInfo? ParseBatteryInfo(ReadOnlySpan<byte> packet)
 ```
 
-**Returns:** [BatteryInfo](API-Reference#batteryinfo) or null if invalid.
+Parses battery status from GetBattery response.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| packet | `ReadOnlySpan<byte>` | Raw packet data |
+
+**Returns:** [BatteryInfo](API-Reference#batteryinfo) or `null` if invalid.
+
+---
 
 ### ParseTime
 
-Parses device time from GetTime response.
+`static`
 
 ```csharp
 public static DateTime? ParseTime(ReadOnlySpan<byte> packet)
 ```
 
-**Returns:** `DateTime` or null if invalid.
+Parses device time from GetTime response.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| packet | `ReadOnlySpan<byte>` | Raw packet data |
+
+**Returns:** `DateTime` or `null` if invalid.
+
+---
 
 ## Example
 

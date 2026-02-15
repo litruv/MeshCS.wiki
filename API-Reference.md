@@ -463,7 +463,7 @@ Port scan result.
 
 ## Enums
 
-### TextType
+### TextType {#texttype-enum}
 ```csharp
 public enum TextType : byte
 {
@@ -472,12 +472,79 @@ public enum TextType : byte
 }
 ```
 
-### ContactType
+### ContactType {#contacttype-enum}
 ```csharp
 public enum ContactType : byte
 {
     Room = 0x00,     // Group/room
     Chat = 0x01,     // Direct message
     Repeater = 0x02  // Repeater node
+}
+```
+
+### Command {#command-enum}
+
+Command codes sent to the radio.
+
+```csharp
+public enum Command : byte
+{
+    AppStart = 0x00,      // Initialize companion session
+    SendMsg = 0x01,       // Send direct message
+    SendAdvert = 0x02,    // Broadcast advertisement
+    GetContacts = 0x06,   // Get contact list
+    GetConvo = 0x09,      // Get conversation
+    SetName = 0x0A,       // Set device name
+    SetCoords = 0x0B,     // Set GPS coordinates
+    GetMsg = 0x0D,        // Get next message
+    DeviceQuery = 0x0E,   // Query device info
+    GetBattery = 0x0F,    // Get battery status
+    Reboot = 0x10,        // Reboot device
+    SetTxPower = 0x11,    // Set TX power
+    GetTime = 0x12,       // Get device time
+    SetTime = 0x13,       // Set device time
+    UpdateContact = 0x14, // Add/update contact
+    RemoveContact = 0x15, // Remove contact
+    GetChannel = 0x16,    // Get channel config
+    SetChannel = 0x17,    // Set channel config
+    FactoryReset = 0x1D,  // Factory reset
+    SendChannelMsg = 0x1E // Send channel message
+}
+```
+
+### Response {#response-enum}
+
+Response codes received from the radio.
+
+```csharp
+public enum Response : byte
+{
+    Ok = 0x80,            // Command succeeded
+    Err = 0x81,           // Command failed
+    Contact = 0x82,       // Contact data
+    EndOfContacts = 0x83, // No more contacts
+    Self = 0x84,          // Self info (AppStart response)
+    Msg = 0x85,           // Message data
+    NoMoreMsg = 0x86,     // No more messages
+    TimeInfo = 0x88,      // Time data
+    DevInfo = 0x89,       // Device info
+    Busy = 0x8A,          // Device busy
+    BattInfo = 0x8B,      // Battery info
+    ChannelInfo = 0x8C,   // Channel config
+    Sent = 0x8D           // Message sent confirmation
+}
+```
+
+### Push {#push-enum}
+
+Push notification codes (unsolicited messages).
+
+```csharp
+public enum Push : byte
+{
+    NewMsg = 0xA0,        // New direct message
+    MsgWaiting = 0xA1,    // Messages waiting
+    Advert = 0xA2,        // Advertisement received
+    ChannelMsg = 0xA5     // Channel message received
 }
 ```

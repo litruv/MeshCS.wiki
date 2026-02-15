@@ -6,11 +6,11 @@
 * [Events](Events)
 * [Examples](Examples)
 
-**API Classes**
+**Classes**
 
-* [MeshRadio](API-Reference#meshradio)
-* [PacketBuilder](API-Reference#packetbuilder)
-* [PacketParser](API-Reference#packetparser)
+* [MeshRadio](MeshRadio)
+* [PacketBuilder](PacketBuilder)
+* [PacketParser](PacketParser)
 
 **Models**
 
@@ -22,6 +22,15 @@
 * [ChannelMessage](API-Reference#channelmessage)
 * [Advert](API-Reference#advert)
 * [BatteryInfo](API-Reference#batteryinfo)
+* [ScanResult](API-Reference#scanresult)
+
+**Enums**
+
+* [Command](API-Reference#command-enum)
+* [Response](API-Reference#response-enum)
+* [Push](API-Reference#push-enum)
+* [ContactType](API-Reference#contacttype-enum)
+* [TextType](API-Reference#texttype-enum)
 
 **Links**
 

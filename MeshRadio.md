@@ -6,6 +6,77 @@ Handles COBS framing, command/response correlation, and event dispatching.
 public sealed class MeshRadio : IDisposable
 ```
 
+---
+
+## Table of Contents
+
+<table>
+<tr>
+<td valign="top">
+
+### 🔧 Properties
+- [Self](#self)
+- [Device](#device)
+- [IsConnected](#isconnected)
+- [VerboseLogging](#verboselogging)
+- [PendingMessageCount](#pendingmessagecount)
+- [PendingChannelMessageCount](#pendingchannelmessagecount)
+
+</td>
+<td valign="top">
+
+### ⚙️ Methods
+- [ConnectFirstAsync](#connectfirstasync)
+- [FindFirstDeviceAsync](#findfirstdeviceasync)
+- [ScanAllPortsAsync](#scanallportsasync)
+- [ScanPortAsync](#scanportasync)
+- [GetAvailablePorts](#getavailableports)
+- [ConnectAsync](#connectasync)
+- [Disconnect](#disconnect)
+- [SendMessageAsync](#sendmessageasync)
+- [SendMessageRawAsync](#sendmessagerawasync)
+- [SendChannelMessageAsync](#sendchannelmessageasync)
+- [SendAdvertAsync](#sendadvertasync)
+- [GetContactsAsync](#getcontactsasync)
+- [AddContactAsync](#addcontactasync)
+- [RemoveContactAsync](#removecontactasync)
+- [GetChannelAsync](#getchannelasync)
+- [SetChannelAsync](#setchannelasync)
+- [GetBatteryAsync](#getbatteryasync)
+- [DeviceQueryAsync](#devicequeryasync)
+- [SetNameAsync](#setnameasync)
+- [SetCoordsAsync](#setcoordsasync)
+- [SetTxPowerAsync](#settxpowerasync)
+- [SetTimeAsync](#settimeasync)
+- [GetTimeAsync](#gettimeasync)
+- [RebootAsync](#rebootasync)
+- [FactoryResetAsync](#factoryresetasync)
+- [GetNextMessageAsync](#getnextmessageasync)
+- [TryDequeueMessage](#trydequeueemessage)
+- [TryDequeueChannelMessage](#trydequeuechannelmessage)
+- [Dispose](#dispose)
+
+</td>
+<td valign="top">
+
+### 🎯 Events
+- [Connected](#connected)
+- [Disconnected](#disconnected)
+- [DirectMessageReceived](#directmessagereceived)
+- [ChannelMessageReceived](#channelmessagereceived)
+- [AdvertReceived](#advertreceived)
+- [MessageWaiting](#messagewaiting)
+- [ErrorOccurred](#erroroccurred)
+- [PacketSent](#packetsent)
+- [PacketReceived](#packetreceived)
+- [RawDataReceived](#rawdatareceived)
+
+</td>
+</tr>
+</table>
+
+---
+
 ## Constructor
 
 ```csharp
@@ -17,25 +88,76 @@ public MeshRadio(string portName, int baudRate = 115200)
 | portName | `string` | Serial port name (e.g., "COM3") |
 | baudRate | `int` | Baud rate (default: 115200) |
 
+---
+
 ## Properties
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `Self` | `SelfInfo?` | Device self-information (populated after connect) |
-| `Device` | `DeviceInfo?` | Firmware/model info (populated after DeviceQueryAsync) |
-| `IsConnected` | `bool` | Whether currently connected to the device |
-| `VerboseLogging` | `bool` | Enable detailed logging to console |
-| `PendingMessageCount` | `int` | Number of queued direct messages |
-| `PendingChannelMessageCount` | `int` | Number of queued channel messages |
+### Self
 
-## Static Methods
+`readonly`
+
+**Self** : [SelfInfo](API-Reference#selfinfo)?
+
+Device self-information (populated after connect).
+
+---
+
+### Device
+
+`readonly`
+
+**Device** : [DeviceInfo](API-Reference#deviceinfo)?
+
+Firmware and model information (populated after DeviceQueryAsync).
+
+---
+
+### IsConnected
+
+`readonly`
+
+**IsConnected** : bool
+
+Whether currently connected to the device.
+
+---
+
+### VerboseLogging
+
+**VerboseLogging** : bool
+
+Enable detailed logging to console for debugging.
+
+---
+
+### PendingMessageCount
+
+`readonly`
+
+**PendingMessageCount** : int
+
+Number of queued direct messages waiting to be processed.
+
+---
+
+### PendingChannelMessageCount
+
+`readonly`
+
+**PendingChannelMessageCount** : int
+
+Number of queued channel messages waiting to be processed.
+
+---
+
+## Methods
 
 ### ConnectFirstAsync
 
-Scans all ports and connects to the first MeshCore device found.
+`static`
 
 ```csharp
-public static async Task<MeshRadio?> ConnectFirstAsync(
+public static Task<MeshRadio?> ConnectFirstAsync(
     string? preferredPort = null,
     int timeout = 2000,
     int baudRate = 115200,
@@ -43,38 +165,54 @@ public static async Task<MeshRadio?> ConnectFirstAsync(
     CancellationToken ct = default)
 ```
 
+Scans all ports and connects to the first MeshCore device found.
+
 **Returns:** `MeshRadio` instance or `null` if no device found.
+
+---
 
 ### FindFirstDeviceAsync
 
-Scans ports and returns info about the first device found without connecting.
+`static`
 
 ```csharp
-public static async Task<ScanResult?> FindFirstDeviceAsync(
+public static Task<ScanResult?> FindFirstDeviceAsync(
     int timeout = 2000,
     int baudRate = 115200,
     bool verbose = false,
     CancellationToken ct = default)
 ```
+
+Scans ports and returns info about the first device found without connecting.
+
+**Returns:** [ScanResult](API-Reference#scanresult) or `null`.
+
+---
 
 ### ScanAllPortsAsync
 
-Scans all serial ports for MeshCore devices.
+`static`
 
 ```csharp
-public static async Task<List<ScanResult>> ScanAllPortsAsync(
+public static Task<List<ScanResult>> ScanAllPortsAsync(
     int timeout = 2000,
     int baudRate = 115200,
     bool verbose = false,
     CancellationToken ct = default)
 ```
 
+Scans all serial ports for MeshCore devices.
+
+**Returns:** List of [ScanResult](API-Reference#scanresult).
+
+---
+
 ### ScanPortAsync
 
-Scans a specific port for a MeshCore device.
+`static`
 
 ```csharp
-public static async Task<ScanResult?> ScanPortAsync(
+public static Task<ScanResult?> ScanPortAsync(
     string portName,
     int timeout = 2000,
     int baudRate = 115200,
@@ -82,242 +220,408 @@ public static async Task<ScanResult?> ScanPortAsync(
     CancellationToken ct = default)
 ```
 
+Scans a specific port for a MeshCore device.
+
+---
+
 ### GetAvailablePorts
 
-Returns all available serial port names.
+`static`
 
 ```csharp
 public static string[] GetAvailablePorts()
 ```
 
-## Instance Methods
+Returns all available serial port names.
+
+---
 
 ### ConnectAsync
 
-Opens connection and retrieves device info.
-
 ```csharp
-public async Task ConnectAsync(string? preferredPort = null, CancellationToken ct = default)
+public Task ConnectAsync(string? preferredPort = null, CancellationToken ct = default)
 ```
 
-### Disconnect
+Opens connection and retrieves device info.
 
-Closes the serial connection.
+---
+
+### Disconnect
 
 ```csharp
 public void Disconnect()
 ```
 
+Closes the serial connection.
+
+---
+
 ### SendMessageAsync
 
-Sends a text message to a contact.
-
 ```csharp
-public async Task<bool> SendMessageAsync(
+public Task<bool> SendMessageAsync(
     byte[] pubKeyPrefix,
     string text,
     TextType type = TextType.Plain,
     CancellationToken ct = default)
 ```
 
+Sends a text message to a contact.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| pubKeyPrefix | `byte[]` | 6-byte public key prefix of recipient |
+| text | `string` | Message text |
+| type | [TextType](API-Reference#texttype-enum) | Message type |
+
+**Returns:** `true` if sent successfully.
+
+---
+
 ### SendMessageRawAsync
 
-Sends raw bytes as a message.
-
 ```csharp
-public async Task<bool> SendMessageRawAsync(
+public Task<bool> SendMessageRawAsync(
     byte[] pubKeyPrefix,
     byte[] data,
     TextType type = TextType.Plain,
     CancellationToken ct = default)
 ```
 
+Sends raw bytes as a message.
+
+---
+
 ### SendChannelMessageAsync
 
-Sends a message to a channel.
-
 ```csharp
-public async Task<bool> SendChannelMessageAsync(
+public Task<bool> SendChannelMessageAsync(
     byte channelIdx,
     string text,
     CancellationToken ct = default)
 ```
 
+Sends a message to a channel.
+
+---
+
 ### SendAdvertAsync
+
+```csharp
+public Task<bool> SendAdvertAsync(CancellationToken ct = default)
+```
 
 Broadcasts an advertisement packet.
 
-```csharp
-public async Task<bool> SendAdvertAsync(CancellationToken ct = default)
-```
+---
 
 ### GetContactsAsync
 
-Retrieves all contacts from the device.
-
 ```csharp
-public async Task<List<Contact>> GetContactsAsync(
+public Task<List<Contact>> GetContactsAsync(
     uint filterFlags = 0,
     CancellationToken ct = default)
 ```
 
+Retrieves all contacts from the device.
+
+**Returns:** List of [Contact](API-Reference#contact).
+
+---
+
 ### AddContactAsync
 
-Adds a new contact.
-
 ```csharp
-public async Task<bool> AddContactAsync(
+public Task<bool> AddContactAsync(
     byte[] pubKeyPrefix,
     string name,
     ContactType type = ContactType.Known,
     CancellationToken ct = default)
 ```
 
+Adds a new contact.
+
+---
+
 ### RemoveContactAsync
 
-Removes a contact.
-
 ```csharp
-public async Task<bool> RemoveContactAsync(
+public Task<bool> RemoveContactAsync(
     byte[] pubKeyPrefix,
     CancellationToken ct = default)
 ```
 
+Removes a contact.
+
+---
+
 ### GetChannelAsync
 
-Gets channel configuration.
-
 ```csharp
-public async Task<Channel?> GetChannelAsync(
+public Task<Channel?> GetChannelAsync(
     byte channelIdx,
     CancellationToken ct = default)
 ```
 
+Gets channel configuration.
+
+**Returns:** [Channel](API-Reference#channel) or `null`.
+
+---
+
 ### SetChannelAsync
 
-Configures a channel.
-
 ```csharp
-public async Task<bool> SetChannelAsync(
+public Task<bool> SetChannelAsync(
     byte channelIdx,
     string name,
     byte[]? psk = null,
     CancellationToken ct = default)
 ```
 
+Configures a channel.
+
+---
+
 ### GetBatteryAsync
+
+```csharp
+public Task<BatteryInfo?> GetBatteryAsync(CancellationToken ct = default)
+```
 
 Gets battery status.
 
-```csharp
-public async Task<BatteryInfo?> GetBatteryAsync(CancellationToken ct = default)
-```
+**Returns:** [BatteryInfo](API-Reference#batteryinfo) or `null`.
+
+---
 
 ### DeviceQueryAsync
 
+```csharp
+public Task<DeviceInfo?> DeviceQueryAsync(CancellationToken ct = default)
+```
+
 Queries firmware/model information.
 
-```csharp
-public async Task<DeviceInfo?> DeviceQueryAsync(CancellationToken ct = default)
-```
+**Returns:** [DeviceInfo](API-Reference#deviceinfo) or `null`.
+
+---
 
 ### SetNameAsync
 
+```csharp
+public Task<bool> SetNameAsync(string name, CancellationToken ct = default)
+```
+
 Sets the device's advertised name.
 
-```csharp
-public async Task<bool> SetNameAsync(string name, CancellationToken ct = default)
-```
+---
 
 ### SetCoordsAsync
 
+```csharp
+public Task<bool> SetCoordsAsync(double lat, double lon, CancellationToken ct = default)
+```
+
 Sets GPS coordinates.
 
-```csharp
-public async Task<bool> SetCoordsAsync(
-    double lat,
-    double lon,
-    CancellationToken ct = default)
-```
+---
 
 ### SetTxPowerAsync
 
-Sets transmission power.
-
 ```csharp
-public async Task<bool> SetTxPowerAsync(sbyte dbm, CancellationToken ct = default)
+public Task<bool> SetTxPowerAsync(sbyte dbm, CancellationToken ct = default)
 ```
+
+Sets transmission power in dBm.
+
+---
 
 ### SetTimeAsync
 
+```csharp
+public Task<bool> SetTimeAsync(CancellationToken ct = default)
+```
+
 Syncs device time to system time.
 
-```csharp
-public async Task<bool> SetTimeAsync(CancellationToken ct = default)
-```
+---
 
 ### GetTimeAsync
 
+```csharp
+public Task<DateTime?> GetTimeAsync(CancellationToken ct = default)
+```
+
 Gets device time.
 
-```csharp
-public async Task<DateTime?> GetTimeAsync(CancellationToken ct = default)
-```
+---
 
 ### RebootAsync
 
+```csharp
+public Task<bool> RebootAsync(CancellationToken ct = default)
+```
+
 Reboots the device.
 
-```csharp
-public async Task<bool> RebootAsync(CancellationToken ct = default)
-```
+---
 
 ### FactoryResetAsync
 
+```csharp
+public Task<bool> FactoryResetAsync(CancellationToken ct = default)
+```
+
 Factory resets the device.
 
-```csharp
-public async Task<bool> FactoryResetAsync(CancellationToken ct = default)
-```
+---
 
 ### GetNextMessageAsync
 
-Waits for and returns the next direct message.
-
 ```csharp
-public async Task<DirectMessage?> GetNextMessageAsync(CancellationToken ct = default)
+public Task<DirectMessage?> GetNextMessageAsync(CancellationToken ct = default)
 ```
 
-### TryDequeueMessage
+Waits for and returns the next direct message.
 
-Tries to dequeue a direct message without waiting.
+**Returns:** [DirectMessage](API-Reference#directmessage) or `null`.
+
+---
+
+### TryDequeueMessage
 
 ```csharp
 public bool TryDequeueMessage(out DirectMessage? msg)
 ```
 
-### TryDequeueChannelMessage
+Tries to dequeue a direct message without waiting.
 
-Tries to dequeue a channel message without waiting.
+---
+
+### TryDequeueChannelMessage
 
 ```csharp
 public bool TryDequeueChannelMessage(out ChannelMessage? msg)
 ```
 
+Tries to dequeue a channel message without waiting.
+
+---
+
+### Dispose
+
+```csharp
+public void Dispose()
+```
+
+Disposes resources and closes connection.
+
+**Implements:** IDisposable
+
+---
+
 ## Events
 
-| Event | Delegate | Description |
-|-------|----------|-------------|
-| `Connected` | `Action<SelfInfo>` | Fired when connected to device |
-| `Disconnected` | `Action` | Fired when disconnected |
-| `DirectMessageReceived` | `Action<DirectMessage>` | Fired when a DM arrives |
-| `ChannelMessageReceived` | `Action<ChannelMessage>` | Fired when a channel message arrives |
-| `AdvertReceived` | `Action<Advert>` | Fired when an advertisement is received |
-| `MessageWaiting` | `Action<int>` | Fired when message count changes |
-| `ErrorOccurred` | `Action<Exception>` | Fired on errors |
-| `PacketSent` | `Action<byte[]>` | Fired when a packet is sent (debug) |
-| `PacketReceived` | `Action<byte[]>` | Fired when a packet is received (debug) |
-| `RawDataReceived` | `Action<byte[]>` | Fired on raw serial data (debug) |
+### Connected
+
+```csharp
+public event Action<SelfInfo>? Connected
+```
+
+Fired when successfully connected to the device.
+
+---
+
+### Disconnected
+
+```csharp
+public event Action? Disconnected
+```
+
+Fired when disconnected from the device.
+
+---
+
+### DirectMessageReceived
+
+```csharp
+public event Action<DirectMessage>? DirectMessageReceived
+```
+
+Fired when a direct message arrives.
+
+---
+
+### ChannelMessageReceived
+
+```csharp
+public event Action<ChannelMessage>? ChannelMessageReceived
+```
+
+Fired when a channel message arrives.
+
+---
+
+### AdvertReceived
+
+```csharp
+public event Action<Advert>? AdvertReceived
+```
+
+Fired when an advertisement is received.
+
+---
+
+### MessageWaiting
+
+```csharp
+public event Action<int>? MessageWaiting
+```
+
+Fired when pending message count changes.
+
+---
+
+### ErrorOccurred
+
+```csharp
+public event Action<Exception>? ErrorOccurred
+```
+
+Fired on errors.
+
+---
+
+### PacketSent
+
+```csharp
+public event Action<byte[]>? PacketSent
+```
+
+Fired when a packet is sent (debug).
+
+---
+
+### PacketReceived
+
+```csharp
+public event Action<byte[]>? PacketReceived
+```
+
+Fired when a packet is received (debug).
+
+---
+
+### RawDataReceived
+
+```csharp
+public event Action<byte[]>? RawDataReceived
+```
+
+Fired on raw serial data (debug).
+
+---
 
 ## Example
 
